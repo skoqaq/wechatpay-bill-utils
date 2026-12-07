@@ -1,2 +1,30 @@
-# WechatPay_Payments_History_Utilities
-一些对于导出微信支付账单历史记录后，对很多加密压缩包的实用工具
+# wechatpay-bill-utils
+
+用于批量解压、整理微信支付导出账单加密压缩包的命令行小工具。
+
+## 环境要求
+
+- Python 3.10+
+- [7-Zip](https://www.7-zip.org/)（`7z` / `7zz`）
+
+## 使用方法
+
+### 1. 批量尝试密码解压
+
+将账单压缩包与密码本（每行一个解压密码）放在同一目录后执行：
+
+```bash
+python decrypt-py.py --dir "D:\path\to\bills" --passwords "D:\path\to\password.txt" --workers 8
+```
+
+### 2. 扁平化整理目录
+
+将子目录中解压出的账单文件统一移动到根目录，并自动清理空子目录（同名文件会自动跳过以防覆盖）：
+
+```bash
+# 先预览
+python move.py --dir "D:\path\to\bills" --dry-run
+
+# 确认无误后执行
+python move.py --dir "D:\path\to\bills"
+```

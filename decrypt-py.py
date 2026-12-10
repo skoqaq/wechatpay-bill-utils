@@ -96,6 +96,13 @@ def main() -> int:
         print(f"No passwords found in: {password_path}")
         return 1
 
+    seven_zip_bin = shutil.which(args.seven_zip) or (
+        args.seven_zip if Path(args.seven_zip).is_file() else None
+    )
+    if not seven_zip_bin:
+        print(f"7-Zip executable not found: {args.seven_zip}")
+        return 1
+
     zip_files = sorted(zip_folder.glob("*.zip"))
     if not zip_files:
         print(f"No ZIP files found in: {zip_folder}")
@@ -104,7 +111,7 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as executor:
         results = list(
             executor.map(
-                lambda zf: extract_zip(zf, zip_folder, passwords, args.seven_zip),
+                lambda zf: extract_zip(zf, zip_folder, passwords, seven_zip_bin),
                 zip_files,
             )
         )

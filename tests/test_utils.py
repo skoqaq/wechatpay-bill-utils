@@ -68,6 +68,24 @@ class WechatPayUtilsTests(unittest.TestCase):
             self.assertEqual((root / "unique.csv").read_text(encoding="utf-8"), "moved-content")
             self.assertTrue((sub / "dup.csv").exists())
 
+    def test_decrypt_missing_seven_zip_returns_1(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pw_file = root / "password.txt"
+            pw_file.write_text("secret\n", encoding="utf-8")
+            with mock.patch.object(
+                sys,
+                "argv",
+                [
+                    "decrypt-py.py",
+                    "--dir",
+                    str(root),
+                    "--seven-zip",
+                    "nonexistent-7z-binary",
+                ],
+            ):
+                self.assertEqual(decrypt_mod.main(), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

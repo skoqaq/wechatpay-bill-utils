@@ -70,6 +70,47 @@ class MergeBillsTests(unittest.TestCase):
         ):
             self.assertEqual(merge_bills.main(), 1)
 
+    def test_skips_non_bill_csv_and_supports_gbk_encoding(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            other_csv = root / "notes.csv"
+            gbk_bill = root / "gbk_bill.csv"
+            out_csv = root / "merged.csv"
+
+            other_csv.write_text("col_a,col_b\n1,2\n", encoding="gbk")
+            gbk_bill.write_text(
+                "微信支付账单明细\n"
+                "交易时间,交易类型,金额(元)\n"
+                "2026-03-01 08:00:00,微信红包,20.00\n",
+                encoding="gbk",
+            )
+
+            with mock.patch.object(
+                sys,
+                "argv",
+                [
+                    "merge_bills.py",
+                    "--dir",
+                    str(root),
+                    "--output",
+                    str(out_csv),
+                    "--encoding",
+                    "gbk",
+                ],
+            ):
+                rc = merge_bills.main()
+
+            self.assertEqual(rc, 0)
+            with out_csv.open("r", encoding="utf-8-sig", newline="") as f:
+                rows = list(csv.reader(f))
+            self.assertEqual(
+                rows,
+                [
+                    ["交易时间", "交易类型", "金额(元)"],
+                    ["2026-03-01 08:00:00", "微信红包", "20.00"],
+                ],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

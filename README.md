@@ -31,8 +31,15 @@ python move.py --dir "D:\path\to\bills"
 
 ### 3. 合并多个 CSV 账单文件
 
-自动跳过微信账单顶部的导出说明行、识别 `交易时间` 表头并去重合并为 Excel 友好的 UTF-8-SIG CSV：
+自动跳过微信账单顶部的导出说明行、识别 `交易时间` 表头并去重合并为 Excel 友好的 UTF-8-SIG CSV（支持 `--encoding` 指定输入编码，如 `gbk`）：
 
 ```bash
 python merge_bills.py --dir "D:\path\to\bills" --output "D:\path\to\merged_bills.csv"
+python merge_bills.py --dir "D:\path\to\bills" --output "D:\path\to\merged_bills.csv" --encoding gbk
+```
+
+## 运行单元测试
+
+```bash
+python -m unittest discover -s tests -v
 ```
